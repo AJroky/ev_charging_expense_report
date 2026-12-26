@@ -1,0 +1,176 @@
+<div class="report-page">
+  <div class="report-top-bar"></div>
+
+  <header class="report-header">
+    <div class="report-header-top">
+      <h1 class="report-title">{{ report.title }}</h1>
+      <div class="report-ref-wrap">
+        {% if report.report_ref %}
+          <span class="report-ref-text">{{ report.report_ref }}</span>
+        {% elif report.show_blank_lines %}
+          <span class="report-blank-line report-blank-line--ref" aria-hidden="true"></span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="report-meta-block">
+      <table class="report-meta-table">
+        <tbody>
+          <tr>
+            <td class="report-meta-label">Session Date</td>
+            <td class="report-meta-value">{{ report.session_date_display }}</td>
+          </tr>
+          <tr>
+            <td class="report-meta-label">Currency</td>
+            <td class="report-meta-value">{{ report.currency_display }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </header>
+
+  <section class="report-cards">
+    <div class="report-card">
+      <h2 class="report-card-title">DRIVER &amp; VEHICLE</h2>
+      <div class="report-card-row">
+        <span class="report-card-label">Driver</span>
+        <span class="report-card-value">
+          {% if report.driver %}
+            {{ report.driver }}
+          {% elif report.show_blank_lines %}
+            <span class="report-blank-line report-blank-line--field" aria-hidden="true"></span>
+          {% else %}
+            —
+          {% endif %}
+        </span>
+      </div>
+      <div class="report-card-row">
+        <span class="report-card-label">Vehicle</span>
+        <span class="report-card-value">
+          {% if report.vehicle %}
+            {{ report.vehicle }}
+          {% elif report.show_blank_lines %}
+            <span class="report-blank-line report-blank-line--field" aria-hidden="true"></span>
+          {% else %}
+            —
+          {% endif %}
+        </span>
+      </div>
+      {% if report.vehicle_reg %}
+      <div class="report-card-row">
+        <span class="report-card-label">Reg. No.</span>
+        <span class="report-card-value">{{ report.vehicle_reg }}</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="report-card">
+      {% if report.job_name %}
+        <h2 class="report-card-title">EXPENSE DETAILS</h2>
+        <div class="report-card-row">
+          <span class="report-card-label">Job / Trip</span>
+          <span class="report-card-value">{{ report.job_name }}</span>
+        </div>
+      {% elif report.show_blank_lines %}
+        <div class="report-card-row report-card-row--top-blank">
+          <span class="report-blank-line report-blank-line--card-top" aria-hidden="true"></span>
+        </div>
+      {% else %}
+        <h2 class="report-card-title">EXPENSE DETAILS</h2>
+      {% endif %}
+
+      {% if report.payment_method or report.show_blank_lines %}
+      <div class="report-card-row">
+        <span class="report-card-label">Payment Method</span>
+        <span class="report-card-value">
+          {% if report.payment_method %}
+            {{ report.payment_method }}
+          {% else %}
+            <span class="report-blank-line report-blank-line--field" aria-hidden="true"></span>
+          {% endif %}
+        </span>
+      </div>
+      {% endif %}
+
+      <div class="report-card-row">
+        <span class="report-card-label">Sessions Logged</span>
+        <span class="report-card-value">{{ report.sessions_logged_display }}</span>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="report-section-title">Itemized Charging Sessions</h2>
+
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th class="col-date">Date &amp; Time</th>
+        <th class="col-location">Charging Location &amp; Details</th>
+        <th class="col-num col-vol">Volume<br>(kWh)</th>
+        <th class="col-num col-rate">Rate<br>({{ report.currency_code }}/kWh)</th>
+        <th class="col-num col-total">Total<br>({{ report.currency_code }})</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if report.sessions %}
+        {% for session in report.sessions %}
+        <tr>
+          <td>
+            <div class="report-cell-primary">{{ session.date_display }}</div>
+            {% if session.time %}
+            <div class="report-cell-secondary">{{ session.time }}</div>
+            {% endif %}
+          </td>
+          <td>
+            <div class="report-cell-primary">{{ session.location }}</div>
+            {% if session.details_display %}
+            <div class="report-cell-secondary">{{ session.details_display }}</div>
+            {% endif %}
+          </td>
+          <td class="col-num">{{ session.volume_display }}</td>
+          <td class="col-num">{{ session.rate_display }}</td>
+          <td class="col-num report-cell-total">{{ session.total_display }}</td>
+        </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td colspan="5" class="report-table-empty">No charging sessions logged yet.</td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+
+  <section class="report-summary">
+    <div class="report-totals-card">
+      <h2 class="report-card-title">SESSION TOTALS</h2>
+      <div class="report-totals-grid">
+        <div>
+          <div class="report-metric-label">Total Energy</div>
+          <div class="report-metric-value">{{ report.total_energy_display }} kWh</div>
+        </div>
+        <div>
+          <div class="report-metric-label">Total Duration</div>
+          <div class="report-metric-value">{{ report.total_duration_display }}</div>
+        </div>
+      </div>
+      {% if report.notes %}
+      <div class="report-notes">{{ report.notes }}</div>
+      {% endif %}
+    </div>
+
+    <div class="report-amount-box">
+      <div class="report-subtotal-row">
+        <span class="report-subtotal-label">{{ report.subtotal_label }}</span>
+        <span class="report-subtotal-value">{{ report.total_amount_display }}</span>
+      </div>
+      <div class="report-grand-total">
+        <span class="report-grand-label">Total Amount Due</span>
+        <span class="report-grand-value">{{ report.total_amount_display }}</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="report-footer">
+    <span>{{ report.footer_text }}</span>
+  </footer>
+</div>

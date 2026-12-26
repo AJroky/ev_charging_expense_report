@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EV Charging Expense Report Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='report.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='ui.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">EV Charging Expense Report</div>
+          <div class="brand-subtitle">Create itemized EV charging reports &amp; export crisp A4 PDFs</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost" id="btn-load-sample" title="Load Matara Job reference sample">
+          Load Sample
+        </button>
+        <button type="button" class="btn btn-ghost" id="btn-new-report" title="Start a blank report (keeps driver &amp; vehicle)">
+          New Report
+        </button>
+        <button type="button" class="btn btn-ghost" id="btn-saved-reports" title="Save or load reports in browser storage">
+          Saved <span class="badge-count" id="saved-count-badge">0</span>
+        </button>
+        <div class="btn-group">
+          <button type="button" class="btn btn-ghost" id="btn-import-json" title="Import report JSON">Import</button>
+          <button type="button" class="btn btn-ghost" id="btn-export-json" title="Export report JSON">JSON</button>
+        </div>
+        <input type="file" id="json-file-input" accept="application/json,.json" hidden>
+        <button type="button" class="btn btn-secondary" id="btn-print" title="Print or Save PDF via browser">
+          Print
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-export-pdf" title="Download vector A4 PDF">
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span class="btn-label">Export PDF</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="mobile-tabs" role="tablist">
+      <button type="button" class="mobile-tab is-active" data-tab="editor" role="tab" aria-selected="true">Editor</button>
+      <button type="button" class="mobile-tab" data-tab="preview" role="tab" aria-selected="false">A4 Preview</button>
+    </div>
+
+    <main class="workspace">
+      <!-- Left: Form Editor -->
+      <section class="editor-pane is-tab-active" id="editor-pane" aria-label="Report editor">
+        <div class="editor-content">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h2>Report &amp; Vehicle Details</h2>
+              <span class="save-indicator" id="draft-status">Auto-saved</span>
+            </div>
+
+            <div class="form-grid form-grid--2">
+              <label class="field">
+                <span class="field-label">Report Title</span>
+                <input type="text" id="field-title" placeholder="EV Charging Sessions">
+              </label>
+
+              <label class="field">
+                <span class="field-label">Header Reference <span class="opt">(optional)</span></span>
+                <input type="text" id="field-report-ref" placeholder="e.g. INV-2026-001 or Matara Job">
+              </label>
+
+              <label class="field">
+                <span class="field-label">Driver</span>
+                <input type="text" id="field-driver" placeholder="e.g. Amaal">
+              </label>
+
+              <label class="field">
+                <span class="field-label">Vehicle</span>
+                <input type="text" id="field-vehicle" placeholder="e.g. BYD Atto 1 Dynamic (EV)">
+              </label>
+
+              <label class="field">
+                <span class="field-label">Job / Trip Name <span class="opt">(optional)</span></span>
+                <input type="text" id="field-job-name" placeholder="e.g. Matara Job">
+              </label>
+
+              <label class="field">
+                <span class="field-label">Payment Method <span class="opt">(optional)</span></span>
+                <input type="text" id="field-payment-method" list="payment-suggestions" placeholder="Leave blank for write-in line">
+              </label>
+
+              <label class="field">
+                <span class="field-label">Currency</span>
+                <select id="field-currency-select">
+                  {% for cur in currencies %}
+                  <option value="{{ cur.code }}">{{ cur.code }} — {{ cur.singular }}</option>
+                  {% endfor %}
+                  <option value="CUSTOM">Custom currency…</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span class="field-label">Session Date <span class="opt">(auto if blank)</span></span>
+                <input type="text" id="field-session-date" placeholder="Auto from sessions (e.g. 15 Dec 2026)">
+              </label>
+            </div>
+
+            <div class="form-grid form-grid--2 custom-currency-row" id="custom-currency-row" hidden>
+              <label class="field">
+                <span class="field-label">Custom Currency Code</span>
+                <input type="text" id="field-custom-code" maxlength="8" placeholder="e.g. SGD">
+              </label>
+              <label class="field">
+                <span class="field-label">Custom Currency Name</span>
+                <input type="text" id="field-custom-name" placeholder="e.g. Singapore Dollar">
+              </label>
+            </div>
+
+            <details class="more-options">
+              <summary>More options (Reg. No., Notes, Footer &amp; Blank Lines)</summary>
+              <div class="more-options-body">
+                <div class="form-grid form-grid--2">
+                  <label class="field">
+                    <span class="field-label">Vehicle Reg. / Plate <span class="opt">(optional)</span></span>
+                    <input type="text" id="field-vehicle-reg" placeholder="e.g. CBI-1234">
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Custom Footer Note <span class="opt">(auto if blank)</span></span>
+                    <input type="text" id="field-footer-note" placeholder="All amounts in Sri Lankan Rupees (LKR)">
+                  </label>
+                </div>
+                <label class="field">
+                  <span class="field-label">Report Notes / Remarks <span class="opt">(optional)</span></span>
+                  <textarea id="field-notes" rows="2" placeholder="Optional remarks displayed inside the Session Totals card"></textarea>
+                </label>
+                <label class="checkbox-field">
+                  <input type="checkbox" id="field-show-blank-lines">
+                  <span>Show write-in underlines when optional fields (Header Reference, Payment Method, Job) are left blank</span>
+                </label>
+              </div>
+            </details>
+          </div>
+
+          <div class="sessions-section">
+            <div class="sessions-header">
+              <div>
+                <h2>Charging Sessions</h2>
+                <div class="summary-chips" id="summary-chips"></div>
+              </div>
+              <button type="button" class="btn btn-teal" id="btn-add-session">
+                + Add Session
+              </button>
+            </div>
+
+            <div class="sessions-list" id="sessions-list"></div>
+
+            <button type="button" class="btn btn-add-dashed" id="btn-add-session-bottom">
+              + Add Another Charging Session
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Live A4 Preview -->
+      <section class="preview-pane" id="preview-pane" aria-label="Live A4 report preview">
+        <div class="preview-toolbar">
+          <div class="preview-meta">
+            <span class="preview-dot" aria-hidden="true"></span>
+            <span>A4 Preview · Live</span>
+          </div>
+          <div class="zoom-controls" role="group" aria-label="Preview zoom">
+            <button type="button" class="zoom-btn is-active" data-zoom="fit">Fit</button>
+            <button type="button" class="zoom-btn" data-zoom="0.75">75%</button>
+            <button type="button" class="zoom-btn" data-zoom="1">100%</button>
+          </div>
+        </div>
+
+        <div class="preview-scroll" id="preview-scroll">
+          <div class="preview-scale-shell" id="preview-scale-shell">
+            <div class="preview-paper-frame" id="preview-paper-frame">
+              <div id="preview-mount"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Clean print-only host (shown exclusively in @media print) -->
+  <div id="print-sheet-host" class="print-sheet-host" aria-hidden="true"></div>
+
+  <!-- Saved Reports Modal -->
+  <div class="modal-backdrop" id="saved-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="saved-modal-title">
+      <div class="modal-header">
+        <h3 id="saved-modal-title">Saved Reports</h3>
+        <button type="button" class="icon-btn" id="btn-close-saved" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="save-snapshot-row">
+          <input type="text" id="save-report-name" placeholder="Report name (e.g. Matara Job - 15 Dec 2026)">
+          <button type="button" class="btn btn-primary" id="btn-save-snapshot">Save Current</button>
+        </div>
+        <div class="saved-list" id="saved-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- Datalists for quick entry -->
+  <datalist id="payment-suggestions">
+    <option value="Company Card">
+    <option value="Personal Cash / Reimbursement">
+    <option value="Bank Transfer">
+    <option value="Credit Card">
+    <option value="ChargeNET Wallet">
+  </datalist>
+  <datalist id="station-suggestions"></datalist>
+
+  <script>
+    window.APP_CONFIG = {
+      pdfBackendAvailable: {{ 'true' if pdf_backend_available else 'false' }},
+      currencies: {{ currencies | tojson }},
+      sampleReport: {{ sample_report | tojson }}
+    };
+  </script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

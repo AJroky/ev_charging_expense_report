@@ -1,0 +1,414 @@
+/* Single source of truth for A4 EV Charging Expense Report styling
+   Used both in the live WebUI preview and inlined into headless Chrome PDF export. */
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+.report-page,
+.report-page * {
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.report-page {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 15.875mm; /* 45pt matching reference PDF */
+  background: #ffffff;
+  color: #0f172a;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 10pt;
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+}
+
+.report-top-bar {
+  height: 4px;
+  width: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #11373a 0%, #0f766e 100%);
+  margin-bottom: 14pt;
+}
+
+/* Header */
+.report-header {
+  padding-bottom: 12pt;
+  border-bottom: 1px solid #cbd5e1;
+  margin-bottom: 15pt;
+}
+
+.report-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16pt;
+  margin-bottom: 10pt;
+}
+
+.report-title {
+  margin: 0;
+  font-size: 27pt;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: #11383a;
+}
+
+.report-ref-wrap {
+  min-width: 112pt;
+  text-align: right;
+  padding-bottom: 4pt;
+}
+
+.report-ref-text {
+  font-size: 10.5pt;
+  font-weight: 600;
+  color: #475569;
+}
+
+.report-blank-line {
+  display: inline-block;
+  border-bottom: 0.85pt solid #465469;
+  height: 10pt;
+  vertical-align: baseline;
+}
+
+.report-blank-line--ref {
+  width: 108pt;
+}
+
+.report-blank-line--card-top {
+  width: 175pt;
+}
+
+.report-blank-line--field {
+  width: 118pt;
+}
+
+.report-meta-block {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.report-meta-table {
+  border-collapse: collapse;
+  min-width: 200pt;
+}
+
+.report-meta-table td {
+  padding: 2pt 0;
+  font-size: 10pt;
+  line-height: 1.4;
+}
+
+.report-meta-label {
+  color: #475569;
+  padding-right: 18pt;
+  text-align: left;
+  font-weight: 500;
+}
+
+.report-meta-value {
+  color: #0f172a;
+  text-align: right;
+  font-weight: 600;
+}
+
+/* Info Cards */
+.report-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15pt;
+  margin-bottom: 20pt;
+}
+
+.report-card {
+  background: #f4f7f7;
+  border: 0.75pt solid #e2e7f0;
+  border-radius: 6px;
+  padding: 12pt 14pt;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 92pt;
+}
+
+.report-card-title {
+  margin: 0 0 9pt 0;
+  font-size: 9pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #0f766e;
+  min-height: 13pt;
+}
+
+.report-card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10pt;
+  padding: 2.5pt 0;
+  font-size: 10pt;
+}
+
+.report-card-row--top-blank {
+  justify-content: flex-end;
+  padding-top: 14pt;
+  padding-bottom: 4pt;
+}
+
+.report-card-label {
+  color: #475569;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.report-card-value {
+  color: #0f172a;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* Section Heading */
+.report-section-title {
+  margin: 0 0 9pt 0;
+  font-size: 12.5pt;
+  font-weight: 700;
+  color: #11383a;
+  letter-spacing: -0.01em;
+}
+
+/* Itemized Table */
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 16pt;
+}
+
+.report-table thead {
+  display: table-header-group;
+}
+
+.report-table thead th {
+  background: #11373a;
+  color: #ffffff;
+  font-size: 9.5pt;
+  font-weight: 600;
+  padding: 9.5pt 8pt;
+  text-align: left;
+  vertical-align: middle;
+  line-height: 1.3;
+}
+
+.report-table thead th.col-num {
+  text-align: right;
+}
+
+.report-table .col-date {
+  width: 17%;
+}
+
+.report-table .col-location {
+  width: 42%;
+}
+
+.report-table .col-vol {
+  width: 13%;
+}
+
+.report-table .col-rate {
+  width: 14%;
+}
+
+.report-table .col-total {
+  width: 14%;
+}
+
+.report-table tbody tr {
+  background: #ffffff;
+  border-bottom: 0.75pt solid #cbd5e1;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.report-table tbody tr:nth-child(even) {
+  background: #f4f7f7;
+}
+
+.report-table tbody td {
+  padding: 12pt 8pt;
+  vertical-align: top;
+  font-size: 10pt;
+  color: #0f172a;
+}
+
+.report-table tbody td.col-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.report-cell-primary {
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.35;
+}
+
+.report-cell-secondary {
+  margin-top: 2.5pt;
+  font-size: 9.5pt;
+  color: #475569;
+  line-height: 1.35;
+}
+
+.report-cell-total {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.report-table-empty {
+  text-align: center;
+  color: #64748b;
+  padding: 20pt 10pt !important;
+  font-style: italic;
+}
+
+/* Bottom Summary */
+.report-summary {
+  display: grid;
+  grid-template-columns: 1.14fr 0.86fr;
+  gap: 15pt;
+  align-items: start;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  margin-bottom: 18pt;
+}
+
+.report-totals-card {
+  background: #f4f7f7;
+  border: 0.75pt solid #e2e7f0;
+  border-radius: 6px;
+  padding: 12pt 14pt;
+  min-height: 102pt;
+}
+
+.report-totals-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12pt;
+}
+
+.report-metric-label {
+  font-size: 9.5pt;
+  color: #475569;
+  margin-bottom: 3pt;
+}
+
+.report-metric-value {
+  font-size: 11pt;
+  font-weight: 700;
+  color: #11383a;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-notes {
+  margin-top: 10pt;
+  padding-top: 8pt;
+  border-top: 0.75pt solid #e2e7f0;
+  font-size: 9pt;
+  color: #475569;
+  white-space: pre-wrap;
+}
+
+.report-amount-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8pt;
+  padding-top: 4pt;
+}
+
+.report-subtotal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 2pt 8pt;
+  font-size: 10pt;
+}
+
+.report-subtotal-label {
+  color: #475569;
+  font-weight: 500;
+}
+
+.report-subtotal-value {
+  color: #0f172a;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-grand-total {
+  background: #11373a;
+  color: #ffffff;
+  border-radius: 5px;
+  padding: 11pt 12pt;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10pt;
+}
+
+.report-grand-label {
+  font-size: 11.5pt;
+  font-weight: 700;
+}
+
+.report-grand-value {
+  font-size: 11.5pt;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Footer */
+.report-footer {
+  margin-top: 6pt;
+  padding-top: 9pt;
+  border-top: 0.75pt solid #e2e7f0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  font-size: 9pt;
+  color: #475569;
+}
+
+/* Print-only stylesheet for browser Print / Save as PDF fallback */
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .app-shell {
+    display: none !important;
+  }
+
+  .print-sheet-host {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .report-page {
+    box-shadow: none !important;
+    margin: 0 !important;
+    width: 210mm !important;
+    min-height: 297mm !important;
+  }
+}
